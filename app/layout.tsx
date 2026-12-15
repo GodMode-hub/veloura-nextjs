@@ -1,14 +1,15 @@
 import type { Metadata } from 'next';
 import { SITE_URL } from '@/lib/products';
+import { CartProvider } from '@/components/CartProvider';
 import './globals.css';
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: {
-    default: 'VELOURA — Luxury Streetwear & Editorial Atelier (Next.js)',
+    default: 'VELOURA — Luxury Streetwear & Editorial Atelier',
     template: '%s | VELOURA Atelier'
   },
-  description: 'Next.js App Router luxury streetwear & editorial eCommerce storefront featuring SSR product pages, technical SEO, structured data, and persistent cart checkout.',
+  description: 'Next.js 15 App Router luxury streetwear & editorial eCommerce storefront featuring SSR product pages, technical SEO, structured data, and persistent cart checkout.',
   alternates: { canonical: '/' },
   openGraph: {
     type: 'website',
@@ -21,7 +22,9 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en">
-      <body className="min-h-screen antialiased">{children}</body>
+      <body className="min-h-screen antialiased overflow-x-hidden">
+        <CartProvider>{children}</CartProvider>
+      </body>
     </html>
   );
 }
