@@ -220,7 +220,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
       )}
 
       {toast && (
-        <div className="fixed bottom-5 right-5 z-50 bg-[#1c1917] text-white text-xs font-semibold px-4 py-2.5 rounded-xl shadow-lg">
+        <div className="fixed top-20 left-1/2 -translate-x-1/2 z-[60] pointer-events-none bg-[#1c1917] text-white text-xs font-semibold px-4 py-2.5 rounded-full shadow-xl">
           {toast}
         </div>
       )}
