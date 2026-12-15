@@ -52,8 +52,10 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
             <p className="text-sm text-[#6b635b] leading-relaxed mb-5">{product.desc}</p>
             <div className="bg-[#faf7f2] border border-[#e2d9cb] rounded-xl p-4 text-xs space-y-1.5">
               <div><strong>Fabric:</strong> {product.fabric}</div>
-              <div><strong>Rating:</strong> {product.rating} / 5.0 (Verified Clients)</div>
-              <div><strong>Dispatch:</strong> Complimentary global express shipping</div>
+              <div><strong>Origin:</strong> {product.origin}</div>
+              <div><strong>Care:</strong> {product.care}</div>
+              <div><strong>Rating:</strong> {product.rating} / 5.0 ({product.reviewCount} Verified Clients)</div>
+              <div><strong>Dispatch:</strong> Complimentary global express shipping ($250+)</div>
             </div>
           </div>
           <ProductPurchaseActions product={product} />
