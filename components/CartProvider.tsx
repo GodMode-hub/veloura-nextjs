@@ -2,6 +2,7 @@
 
 import { createContext, useContext, useEffect, useState } from 'react';
 import Link from 'next/link';
+import { usePathname } from 'next/navigation';
 import { products, type Product } from '@/lib/products';
 
 export interface CartItem {
@@ -40,16 +41,16 @@ export function useCart() {
   return ctx;
 }
 
-const NAV_SECTIONS = [
-  { label: 'Shop', href: '/#catalog' },
-  { label: 'Collections', href: '/#collections' },
-  { label: 'Lookbook', href: '/#lookbook' },
-  { label: 'Atelier', href: '/#atelier' },
-  { label: 'Reviews', href: '/#reviews' },
-  { label: 'FAQ', href: '/#faq' }
+const NAV_PAGES = [
+  { label: 'Shop', href: '/' },
+  { label: 'Lookbook', href: '/lookbook' },
+  { label: 'Atelier', href: '/atelier' },
+  { label: 'Client Care', href: '/faq' },
+  { label: 'Checkout', href: '/checkout' }
 ];
 
 export function CartProvider({ children }: { children: React.ReactNode }) {
+  const pathname = usePathname();
   const [cart, setCart] = useState<CartItem[]>([]);
   const [wishlist, setWishlist] = useState<number[]>([1, 6]);
   const [bagOpen, setBagOpen] = useState(false);
@@ -79,14 +80,6 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
   function notify(msg: string) {
     setToast(msg);
     setTimeout(() => setToast(''), 2600);
-  }
-
-  function handleBackToPortfolio(e: React.MouseEvent<HTMLAnchorElement>) {
-    if (typeof window !== 'undefined' && window.opener && !window.opener.closed) {
-      e.preventDefault();
-      try { window.opener.focus(); } catch {}
-      window.close();
-    }
   }
 
   function addToCart(product: Product, size = product.sizes[0]) {
@@ -178,35 +171,33 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
 
       <header className="sticky top-0 z-30 bg-[#faf7f2]/95 backdrop-blur-md border-b border-[#e2d9cb]">
         <div className="max-w-6xl mx-auto px-3 sm:px-5 py-3 flex items-center justify-between gap-2">
-          <Link href="/" className="font-serif text-lg sm:text-2xl font-bold tracking-[0.06em] sm:tracking-[0.08em] shrink-0">
+          <Link href="/" className="font-serif text-xl sm:text-2xl font-bold tracking-[0.08em] shrink-0">
             VELOURA <span className="hidden sm:inline font-mono text-[10px] text-[#c2593f] tracking-[0.18em]">ATELIER</span>
           </Link>
 
-          <nav aria-label="Primary sections" className="hidden lg:flex items-center gap-1 bg-[#efe8dd]/75 p-1 rounded-full border border-[#e2d9cb]">
-            {NAV_SECTIONS.map((s) => (
-              <Link
-                key={s.label}
-                href={s.href}
-                className="text-xs font-semibold text-[#575049] hover:text-[#1c1917] hover:bg-white px-3.5 py-1.5 rounded-full transition"
-              >
-                {s.label}
-              </Link>
-            ))}
+          <nav aria-label="Primary pages" className="hidden lg:flex items-center gap-1 bg-[#efe8dd]/75 p-1 rounded-full border border-[#e2d9cb]">
+            {NAV_PAGES.map((s) => {
+              const active = s.href === '/' ? pathname === '/' : pathname.startsWith(s.href);
+              return (
+                <Link
+                  key={s.label}
+                  href={s.href}
+                  className={`text-xs font-semibold px-3.5 py-1.5 rounded-full transition ${
+                    active ? 'bg-[#1c1917] text-white' : 'text-[#575049] hover:text-[#1c1917] hover:bg-white'
+                  }`}
+                >
+                  {s.label}
+                </Link>
+              );
+            })}
           </nav>
 
-          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
-            <a
-              href="https://david-ui-portfolio.vercel.app/"
-              onClick={handleBackToPortfolio}
-              className="whitespace-nowrap text-[11px] sm:text-xs font-semibold text-[#6b635b] hover:text-[#1c1917] hover:border-[#1c1917] px-2.5 sm:px-3 py-1.5 rounded-full border border-[#e2d9cb] transition"
-            >
-              &larr; Portfolio
-            </a>
+          <div className="flex items-center gap-2 shrink-0">
             <button
               type="button"
               onClick={() => setWishOpen(true)}
               aria-label="Open saved items"
-              className="bg-white border border-[#e2d9cb] hover:border-[#c2593f] text-[11px] sm:text-xs font-semibold px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-full inline-flex items-center gap-1 sm:gap-1.5 transition"
+              className="bg-white border border-[#e2d9cb] hover:border-[#c2593f] text-xs font-semibold px-3 py-1.5 sm:py-2 rounded-full inline-flex items-center gap-1.5 transition"
             >
               <span className="text-[#c2593f]">&hearts;</span>
               <span className="hidden sm:inline">Saved</span>
@@ -215,32 +206,31 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
             <button
               type="button"
               onClick={() => setBagOpen(true)}
-              className="bg-[#1c1917] hover:bg-[#c2593f] text-[#faf7f2] text-[11px] sm:text-xs font-semibold px-3 sm:px-4 py-1.5 sm:py-2 rounded-full inline-flex items-center gap-1.5 sm:gap-2 transition"
+              className="bg-[#1c1917] hover:bg-[#c2593f] text-[#faf7f2] text-xs font-semibold px-3.5 sm:px-4 py-1.5 sm:py-2 rounded-full inline-flex items-center gap-2 transition"
             >
               <span>Bag</span>
-              <span className="bg-[#c2593f] text-white text-[10px] sm:text-[11px] px-1.5 sm:px-2 py-0.5 rounded-full">{totalCount}</span>
+              <span className="bg-[#c2593f] text-white text-[11px] px-2 py-0.5 rounded-full">{totalCount}</span>
             </button>
           </div>
         </div>
 
-        {/* Mobile / Tablet Section Nav Strip */}
+        {/* Mobile / Tablet Page Nav Strip */}
         <div className="lg:hidden border-t border-[#e2d9cb]/70 bg-[#faf7f2]/95 overflow-x-auto">
-          <div className="max-w-6xl mx-auto px-4 py-2 flex items-center gap-2 whitespace-nowrap">
-            {NAV_SECTIONS.map((s) => (
-              <Link
-                key={s.label}
-                href={s.href}
-                className="text-[11px] font-semibold text-[#575049] bg-white border border-[#e2d9cb] px-3 py-1 rounded-full hover:border-[#1c1917]"
-              >
-                {s.label}
-              </Link>
-            ))}
-            <Link
-              href="/checkout"
-              className="text-[11px] font-semibold text-[#c2593f] bg-[#efe8dd] border border-[#e2d9cb] px-3 py-1 rounded-full"
-            >
-              Checkout
-            </Link>
+          <div className="max-w-6xl mx-auto px-3 py-2 flex items-center gap-2 whitespace-nowrap">
+            {NAV_PAGES.map((s) => {
+              const active = s.href === '/' ? pathname === '/' : pathname.startsWith(s.href);
+              return (
+                <Link
+                  key={s.label}
+                  href={s.href}
+                  className={`text-[11px] font-semibold px-3 py-1 rounded-full border ${
+                    active ? 'bg-[#1c1917] text-white border-[#1c1917]' : 'text-[#575049] bg-white border-[#e2d9cb]'
+                  }`}
+                >
+                  {s.label}
+                </Link>
+              );
+            })}
           </div>
         </div>
       </header>
@@ -262,9 +252,9 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
           </div>
 
           <div>
-            <h3 className="font-semibold text-[#1c1917] uppercase tracking-wider mb-3">Explore Store</h3>
+            <h3 className="font-semibold text-[#1c1917] uppercase tracking-wider mb-3">Pages</h3>
             <ul className="space-y-2 text-[#6b635b]">
-              {NAV_SECTIONS.map((s) => (
+              {NAV_PAGES.map((s) => (
                 <li key={s.label}><Link href={s.href} className="hover:text-[#1c1917]">{s.label}</Link></li>
               ))}
             </ul>
@@ -273,18 +263,10 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
           <div>
             <h3 className="font-semibold text-[#1c1917] uppercase tracking-wider mb-3">Client Services</h3>
             <ul className="space-y-2 text-[#6b635b]">
-              <li><Link href="/checkout" className="hover:text-[#1c1917]">Express Checkout</Link></li>
+              <li><Link href="/lookbook" className="hover:text-[#1c1917]">Runway Lookbook</Link></li>
+              <li><Link href="/atelier" className="hover:text-[#1c1917]">Material Provenance</Link></li>
+              <li><Link href="/faq" className="hover:text-[#1c1917]">Sizing &amp; Shipping FAQ</Link></li>
               <li><Link href="/sitemap.xml" className="hover:text-[#1c1917]">XML Sitemap (SEO)</Link></li>
-              <li><Link href="/robots.txt" className="hover:text-[#1c1917]">Robots Directives</Link></li>
-              <li>
-                <a
-                  href="https://david-ui-portfolio.vercel.app/"
-                  onClick={handleBackToPortfolio}
-                  className="text-[#c2593f] font-semibold hover:underline"
-                >
-                  &larr; Return to David&apos;s Portfolio
-                </a>
-              </li>
             </ul>
           </div>
 
@@ -309,7 +291,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
 
         <div className="border-t border-[#e2d9cb]">
           <div className="max-w-6xl mx-auto px-5 py-4 flex flex-wrap justify-between items-center gap-3 text-[11px] text-[#6b635b]">
-            <span>&copy; 2026 VELOURA Atelier &bull; Engineered by David Odemilin</span>
+            <span>&copy; 2026 VELOURA Atelier. All rights reserved.</span>
             <span>Visa &bull; Mastercard &bull; Apple Pay &bull; DHL Express Climate Neutral</span>
           </div>
         </div>

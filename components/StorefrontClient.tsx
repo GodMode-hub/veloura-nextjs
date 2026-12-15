@@ -123,9 +123,9 @@ export default function StorefrontClient({ initialProducts }: { initialProducts:
               <a href="#catalog" className="bg-[#c2593f] hover:opacity-95 text-white text-xs font-semibold px-5 py-3 rounded-full transition">
                 Shop Collection ({initialProducts.length}) &darr;
               </a>
-              <a href="#lookbook" className="bg-[#1c1917] text-white text-xs font-semibold px-5 py-3 rounded-full hover:opacity-90 transition">
-                View Editorial Lookbook
-              </a>
+              <Link href="/lookbook" className="bg-[#1c1917] text-white text-xs font-semibold px-5 py-3 rounded-full hover:opacity-90 transition">
+                View Editorial Lookbook &rarr;
+              </Link>
               <Link href="/products/travertine-wool-overcoat" className="bg-white border border-[#e2d9cb] text-xs font-semibold px-5 py-3 rounded-full hover:border-[#c2593f] transition">
                 Hero Overcoat &rarr;
               </Link>
