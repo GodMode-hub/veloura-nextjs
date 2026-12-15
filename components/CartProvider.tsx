@@ -59,6 +59,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
   const [discount, setDiscount] = useState(0);
   const [toast, setToast] = useState('');
   const [footerEmail, setFooterEmail] = useState('');
+  const [fromPortfolio, setFromPortfolio] = useState(false);
 
   useEffect(() => {
     try {
@@ -66,8 +67,21 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
       const w = localStorage.getItem('veloura_next_wish');
       if (c) setCart(JSON.parse(c));
       if (w) setWishlist(JSON.parse(w));
+      const params = new URLSearchParams(window.location.search);
+      if (params.get('from') === 'portfolio' || sessionStorage.getItem('from_portfolio') === '1') {
+        sessionStorage.setItem('from_portfolio', '1');
+        setFromPortfolio(true);
+      }
     } catch {}
   }, []);
+
+  function handleBackToPortfolio(e: React.MouseEvent<HTMLAnchorElement>) {
+    if (typeof window !== 'undefined' && window.opener && !window.opener.closed) {
+      e.preventDefault();
+      try { window.opener.focus(); } catch {}
+      window.close();
+    }
+  }
 
   useEffect(() => {
     try { localStorage.setItem('veloura_next_cart', JSON.stringify(cart)); } catch {}
@@ -192,7 +206,16 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
             })}
           </nav>
 
-          <div className="flex items-center gap-2 shrink-0">
+          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+            {fromPortfolio && (
+              <a
+                href="https://david-ui-portfolio.vercel.app/"
+                onClick={handleBackToPortfolio}
+                className="whitespace-nowrap text-[11px] sm:text-xs font-semibold text-[#6b635b] hover:text-[#1c1917] hover:border-[#1c1917] px-2.5 sm:px-3 py-1.5 rounded-full border border-[#e2d9cb] transition"
+              >
+                &larr; Portfolio
+              </a>
+            )}
             <button
               type="button"
               onClick={() => setWishOpen(true)}
