@@ -61,6 +61,8 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
   const [footerEmail, setFooterEmail] = useState('');
   const [fromPortfolio, setFromPortfolio] = useState(false);
 
+  // Hydrate persisted cart/wishlist on the client to prevent SSR hydration mismatches,
+  // and detect portfolio launches via query param or sessionStorage.
   useEffect(() => {
     try {
       const c = localStorage.getItem('veloura_next_cart');
@@ -72,9 +74,12 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
         sessionStorage.setItem('from_portfolio', '1');
         setFromPortfolio(true);
       }
-    } catch {}
+    } catch {
+      // Ignore storage errors in restricted/private browser contexts
+    }
   }, []);
 
+  // Close the tab cleanly when opened via rel="opener" from the portfolio; otherwise fall back to normal navigation
   function handleBackToPortfolio(e: React.MouseEvent<HTMLAnchorElement>) {
     if (typeof window !== 'undefined' && window.opener && !window.opener.closed) {
       e.preventDefault();
