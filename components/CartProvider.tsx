@@ -41,6 +41,13 @@ export function useCart() {
   return ctx;
 }
 
+const STORAGE_KEYS = {
+  cart: 'veloura_next_cart',
+  wishlist: 'veloura_next_wish'
+} as const;
+
+const FREE_SHIPPING_THRESHOLD = 250;
+
 const NAV_PAGES = [
   { label: 'Shop', href: '/' },
   { label: 'Lookbook', href: '/lookbook' },
@@ -153,6 +160,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
     });
   }
 
+  // TODO: validate promo codes server-side via Next.js Server Action once Stripe/Medusa checkout is wired
   function applyPromo() {
     if (promo.trim().toUpperCase() === 'VELOURA10') {
       setDiscount(0.1);
